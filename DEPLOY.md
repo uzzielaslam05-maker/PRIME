@@ -1,83 +1,53 @@
-# Deploying PRIME for free (off Replit)
+# Deploying PRIME for free: Vercel + Neon (no card needed)
 
-| Piece | Host | Free-tier notes |
-|---|---|---|
-| Frontend | **Vercel** | Static site. Also proxies `/api/*` to the backend so the login cookie stays same-origin. |
-| Backend | **Render** (Web Service, free) | Sleeps after a period of inactivity; the first request afterwards is slow. |
-| Database | **Neon** (Postgres) | Auto-suspends when idle; wakes on the next query. |
-| Login | **Google OAuth** | Free. |
-| AI features | **OpenRouter** | Free models are rate-limited. Optional: the app runs without it. |
+Everything runs on Vercel: the website, and the API as a serverless function (`api/index.js`).
 
-Do the steps in this order. Each step gives you a value the next one needs.
+| Piece | Host |
+|---|---|
+| Website + API | **Vercel** (free Hobby plan) |
+| Database | **Neon** Postgres (free) |
+| Login | **Google OAuth** (free) |
+| AI features | **OpenRouter** (free models, optional) |
 
-## 0. Put the project on GitHub
+## Environment variables (set in Vercel -> Project -> Settings -> Environment Variables)
 
-Create a new **private** GitHub repo and push this folder to it. `.env` files are
-already git-ignored. Never commit real keys.
+| Key | Value |
+|---|---|
+| `DATABASE_URL` | Neon connection string (`postgresql://...?sslmode=require`) |
+| `ISSUER_URL` | `https://accounts.google.com` |
+| `OAUTH_CLIENT_ID` | from Google Cloud |
+| `OAUTH_CLIENT_SECRET` | from Google Cloud |
+| `OAUTH_SCOPE` | `openid email profile` |
+| `OAUTH_PROMPT` | `select_account` |
+| `OAUTH_ACCESS_TYPE` | `offline` |
+| `PUBLIC_ORIGIN` | your site URL, e.g. `https://prime.vercel.app` (no trailing slash) |
+| `AI_INTEGRATIONS_OPENAI_BASE_URL` | `https://openrouter.ai/api/v1` |
+| `AI_INTEGRATIONS_OPENAI_API_KEY` | OpenRouter key |
+| `AI_TEXT_MODEL` | `openrouter/free` |
 
-## 1. Database: Neon
+`DATABASE_URL` must be set for the build, because the build creates the database tables.
 
-1. Sign up at neon.tech and create a project. Pick the **Singapore** region (closest to you).
-2. Copy the connection string (`postgres://...?sslmode=require`). Keep it handy as `DATABASE_URL`.
-3. If the schema step in step 3 fails, turn **Connection pooling off** in Neon's
-   connection dialog and use that direct string instead.
+## Order of steps
 
-## 2. AI key: OpenRouter (optional)
+1. GitHub repo with this code (done).
+2. Neon project + connection string.
+3. OpenRouter key (optional).
+4. Vercel: import the repo, add the variables above, deploy.
+5. Google OAuth: create the client with your Vercel URL, then add `OAUTH_CLIENT_ID`,
+   `OAUTH_CLIENT_SECRET` and `PUBLIC_ORIGIN` in Vercel and **redeploy**.
+   - Authorized JavaScript origin: your Vercel URL
+   - Authorized redirect URI: `<your Vercel URL>/api/callback`
+   - While the Google app is in Testing mode, add your own account under Test users.
+6. Test: open the site, sign in, create a habit, open AI Coach.
 
-Sign up at openrouter.ai, create an API key (`sk-or-v1-...`). `render.yaml` uses the
-`openrouter/free` router model, which picks an available free model for you.
-Skip this and leave the key empty if you want to add AI later: the app still boots,
-and the AI panels show their built-in fallback tips.
+## If you change the server code
 
-## 3. Backend: Render
+`api/index.js` is a prebuilt bundle of `artifacts/api-server`. After editing server code, run
+`pnpm --filter @workspace/api-server run build:vercel`, then commit the updated `api/index.js`.
 
-1. render.com -> **New -> Blueprint** -> connect your GitHub repo. It reads `render.yaml`.
-2. Fill the prompted secrets:
-   - `DATABASE_URL`: from step 1
-   - `AI_INTEGRATIONS_OPENAI_API_KEY`: from step 2 (or any placeholder)
-   - `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, `PUBLIC_ORIGIN`: put a placeholder for now; you set the real values in steps 5-6.
-3. Deploy. The build installs packages, creates your database tables, and builds the server.
-4. Open `https://<your-service>.onrender.com/api/healthz`. You should see a small JSON "ok".
-5. Copy the service hostname (for example `prime-api.onrender.com`).
+## Limits and notes
 
-## 4. Frontend: Vercel
-
-1. In the repo, edit **`vercel.json`**: replace `YOUR-RENDER-SERVICE.onrender.com` with your Render hostname. Commit and push.
-2. vercel.com -> **Add New Project** -> import the repo. Leave the root directory as the repo root;
-   the install, build and output settings come from `vercel.json`. No environment variables needed.
-3. Deploy, then copy your Vercel URL (for example `https://prime-xyz.vercel.app`).
-
-## 5. Google login
-
-1. console.cloud.google.com -> create a project -> **APIs & Services -> OAuth consent screen**
-   (External). While the app is in **Testing**, add your own Google account under *Test users*,
-   or sign-in will be refused.
-2. **Credentials -> Create credentials -> OAuth client ID -> Web application**.
-   - Authorized JavaScript origin: `https://prime-xyz.vercel.app` (your Vercel URL)
-   - Authorized redirect URI: `https://prime-xyz.vercel.app/api/callback`
-3. Copy the Client ID and Client secret.
-
-## 6. Finish the Render settings
-
-In Render -> your service -> **Environment**, set:
-
-- `PUBLIC_ORIGIN` = your Vercel URL, with no trailing slash
-- `OAUTH_CLIENT_ID` and `OAUTH_CLIENT_SECRET` = from step 5
-
-Save. Render redeploys on its own.
-
-## 7. Test
-
-Open your Vercel URL, sign in with Google, create a habit, open the AI Coach page.
-
-## Things to know
-
-- **Cold starts.** After idle time the first request can take about a minute while Render wakes up.
-  Vercel's proxy may time out on that first call. Just reload. For a smoother demo, open
-  `/api/healthz` on the Render URL a minute before showing it, or add a free uptime pinger.
-- **Free AI models** are rate-limited and sometimes return malformed output; the app falls back to
-  stock tips when that happens.
-- **Not tested from my side:** the real Google login, the Neon database and the AI calls could not be
-  reached from my sandbox. I built both halves, booted the server, and checked the health and
-  anonymous-user endpoints. The first live sign-in is the real test, so if something fails, send me the Render log.
-- Replit-only files (`.replit`, `replit.md`, `.agents`) are harmless and can stay.
+- Vercel's free plan limits function run time. It is set to 60 seconds; slow free AI replies can still fail and then show fallback tips.
+- Free OpenRouter models are rate-limited and sometimes return malformed output; the app falls back to stock tips.
+- Not tested from my side: the real Google login, the Neon database and the AI calls (my sandbox cannot reach them), and the Vercel deploy itself. I bundled the function and ran it locally as a handler; health, anonymous-user and 401 checks pass.
+- Replit-only files (`.replit`, `replit.md`, `.agents`) are harmless.
