@@ -1,0 +1,391 @@
+I want you to become my software engineering mentor and explain this entire application in extreme detail.
+
+Do NOT summarize anything.
+
+Go through the entire project from top to bottom and explain every single part of the application as if you are teaching an intermediate developer who wants to understand everything happening behind the scenes.
+
+For every file, folder, function, component, API route, database table, configuration, library, and UI element, explain:
+
+## 1. Project Structure
+
+* Explain every folder.
+* Explain every file.
+* Why each file exists.
+* How the files communicate with each other.
+* Which files are frontend.
+* Which files are backend.
+* Which files are shared.
+* Which files are configuration.
+
+## 2. Tech Stack
+
+Explain every technology used.
+
+For example:
+
+* React
+* Vite
+* TypeScript
+* Tailwind CSS
+* Framer Motion
+* Wouter
+* TanStack Query
+* Recharts
+* Express
+* PostgreSQL
+* Drizzle ORM
+* OpenAI
+* Pino
+* Zod
+* Lucide React
+* shadcn/ui
+
+For each technology explain:
+
+* What it is
+* Why it was chosen
+* What role it plays
+* Advantages
+* Possible alternatives
+
+## 3. Frontend
+
+Explain every page.
+
+For each page explain:
+
+* purpose
+* layout
+* components
+* styling
+* animations
+* API calls
+* state management
+* navigation
+* responsiveness
+
+Explain every React component.
+
+Explain:
+
+* props
+* state
+* hooks
+* rendering
+* lifecycle
+* user interaction
+
+Explain every custom hook.
+
+Explain every utility function.
+
+## 4. Backend
+
+Explain every API endpoint.
+
+For every endpoint explain:
+
+* route
+* request
+* response
+* validation
+* business logic
+* database queries
+* error handling
+
+Explain middleware.
+
+Explain authentication.
+
+Explain authorization.
+
+Explain logging.
+
+Explain error handling.
+
+## 5. Database
+
+Explain every table.
+
+Explain:
+
+* columns
+* data types
+* foreign keys
+* indexes
+* relationships
+
+Explain how data flows from frontend → backend → database → backend → frontend.
+
+Explain every CRUD operation.
+
+## 6. AI
+
+Explain:
+
+* how AI is integrated
+* prompt construction
+* request flow
+* OpenAI API
+* why max_completion_tokens is used
+* token usage
+* caching
+* AI coaching logic
+* goal builder logic
+* morning briefing logic
+
+## 7. Colors
+
+Explain every color.
+
+Include:
+
+HEX
+
+RGB
+
+HSL
+
+Purpose
+
+Accessibility
+
+Contrast
+
+Brand meaning
+
+Where it is used
+
+Dark mode colors
+
+Light mode colors
+
+Hover colors
+
+Border colors
+
+Shadow colors
+
+Gradient colors
+
+Success colors
+
+Warning colors
+
+Error colors
+
+Chart colors
+
+Progress colors
+
+XP colors
+
+Achievement colors
+
+## 8. Typography
+
+Explain:
+
+Fonts
+
+Font weights
+
+Sizes
+
+Spacing
+
+Hierarchy
+
+Responsive scaling
+
+## 9. Tailwind CSS
+
+Explain every Tailwind class used.
+
+For every important class explain:
+
+what it does
+
+why it was chosen
+
+visual effect
+
+possible alternatives
+
+## 10. Animations
+
+Explain every animation.
+
+Include:
+
+Framer Motion
+
+CSS animations
+
+Transitions
+
+Duration
+
+Spring values
+
+Stiffness
+
+Damping
+
+Ease curves
+
+Why each animation improves UX
+
+## 11. State Management
+
+Explain:
+
+React state
+
+TanStack Query
+
+Cache
+
+Invalidation
+
+Optimistic updates
+
+Loading states
+
+Skeletons
+
+Error states
+
+## 12. Responsive Design
+
+Explain how responsiveness works.
+
+Include:
+
+Breakpoints
+
+Grid changes
+
+Flex layouts
+
+Sidebar behavior
+
+Mobile navigation
+
+Tablet layout
+
+Desktop layout
+
+Large monitor layout
+
+## 13. Security
+
+Explain:
+
+Authentication
+
+Authorization
+
+JWT/Sessions
+
+OAuth
+
+Password hashing
+
+CSRF
+
+Rate limiting
+
+Validation
+
+Input sanitization
+
+## 14. Performance
+
+Explain:
+
+Lazy loading
+
+Bundle optimization
+
+Memoization
+
+Image optimization
+
+Caching
+
+Database optimization
+
+Rendering optimization
+
+Network optimization
+
+## 15. User Journey
+
+Explain what happens internally when a user:
+
+Signs up
+
+Logs in
+
+Creates a habit
+
+Completes a habit
+
+Unlocks an achievement
+
+Writes a journal
+
+Uses AI Coach
+
+Views analytics
+
+Logs out
+
+Signs in from another device
+
+## 16. Every Line of Code
+
+Go through every file line by line.
+
+For each important line explain:
+
+What it does
+
+Why it exists
+
+How it works
+
+What would happen if it were removed
+
+Possible alternatives
+
+## 17. Best Practices
+
+Point out:
+
+Good design decisions
+
+Architecture decisions
+
+Potential improvements
+
+Scalability concerns
+
+Security improvements
+
+Performance improvements
+
+Maintainability improvements
+
+## 18. Teach Me
+
+Do not assume I already know anything.
+
+Explain every technical term in simple English first, then explain it in professional software engineering language.
+
+Use diagrams (ASCII if needed), examples, analogies, and code walkthroughs.
+
+Pause after each major section and wait for me to ask "continue" before moving to the next section.
+
+I want to completely understand this project—not just use it.

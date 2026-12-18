@@ -1,0 +1,1030 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Habit Tracker API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: habits
+    description: Habit management
+  - name: completions
+    description: Habit completion tracking
+  - name: analytics
+    description: Analytics and insights
+  - name: journal
+    description: Journal and mood tracking
+  - name: gamification
+    description: XP, levels, and achievements
+  - name: dashboard
+    description: Dashboard summary data
+  - name: Auth
+    description: Browser and mobile authentication endpoints.
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /habits:
+    get:
+      operationId: listHabits
+      tags: [habits]
+      summary: List all habits
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: frequency
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of habits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Habit"
+    post:
+      operationId: createHabit
+      tags: [habits]
+      summary: Create a new habit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHabitBody"
+      responses:
+        "201":
+          description: Habit created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+
+  /habits/{id}:
+    get:
+      operationId: getHabit
+      tags: [habits]
+      summary: Get a habit by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Habit details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+        "404":
+          description: Not found
+    put:
+      operationId: updateHabit
+      tags: [habits]
+      summary: Update a habit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateHabitBody"
+      responses:
+        "200":
+          description: Updated habit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+    delete:
+      operationId: deleteHabit
+      tags: [habits]
+      summary: Delete a habit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required:
+                  - success
+
+  /habits/{id}/complete:
+    post:
+      operationId: completeHabit
+      tags: [completions]
+      summary: Log a habit completion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteHabitBody"
+      responses:
+        "201":
+          description: Completion logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HabitCompletion"
+
+  /habits/{id}/uncomplete:
+    post:
+      operationId: uncompleteHabit
+      tags: [completions]
+      summary: Undo a habit completion for today
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Completion removed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required:
+                  - success
+
+  /habits/{id}/streak:
+    get:
+      operationId: getHabitStreak
+      tags: [analytics]
+      summary: Get streak info for a habit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Streak data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakInfo"
+
+  /habits/{id}/history:
+    get:
+      operationId: getHabitHistory
+      tags: [analytics]
+      summary: Get completion history for a habit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: startDate
+          in: query
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Completion history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HabitCompletion"
+
+  /completions/today:
+    get:
+      operationId: getTodayCompletions
+      tags: [completions]
+      summary: Get all completions for today
+      responses:
+        "200":
+          description: Today's completions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HabitCompletion"
+
+  /analytics/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /analytics/heatmap:
+    get:
+      operationId: getHeatmapData
+      tags: [analytics]
+      summary: Get heatmap data for all habits
+      parameters:
+        - name: year
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Heatmap data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeatmapDay"
+
+  /analytics/weekly:
+    get:
+      operationId: getWeeklyStats
+      tags: [analytics]
+      summary: Get weekly completion stats
+      responses:
+        "200":
+          description: Weekly stats per day
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeeklyStatDay"
+
+  /analytics/monthly:
+    get:
+      operationId: getMonthlyStats
+      tags: [analytics]
+      summary: Get monthly completion stats
+      parameters:
+        - name: year
+          in: query
+          schema:
+            type: integer
+        - name: month
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Monthly stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyStatDay"
+
+  /analytics/category-breakdown:
+    get:
+      operationId: getCategoryBreakdown
+      tags: [analytics]
+      summary: Get completion rates by category
+      responses:
+        "200":
+          description: Category breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryStat"
+
+  /journal:
+    get:
+      operationId: listJournalEntries
+      tags: [journal]
+      summary: List journal entries
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Journal entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalEntry"
+    post:
+      operationId: createJournalEntry
+      tags: [journal]
+      summary: Create a journal entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateJournalEntryBody"
+      responses:
+        "201":
+          description: Journal entry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+
+  /journal/{id}:
+    get:
+      operationId: getJournalEntry
+      tags: [journal]
+      summary: Get a journal entry by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Journal entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+    put:
+      operationId: updateJournalEntry
+      tags: [journal]
+      summary: Update a journal entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateJournalEntryBody"
+      responses:
+        "200":
+          description: Updated journal entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+    delete:
+      operationId: deleteJournalEntry
+      tags: [journal]
+      summary: Delete a journal entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required:
+                  - success
+
+  /gamification/profile:
+    get:
+      operationId: getGamificationProfile
+      tags: [gamification]
+      summary: Get user XP, level, rank, and achievements
+      responses:
+        "200":
+          description: Gamification profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GamificationProfile"
+
+  /gamification/achievements:
+    get:
+      operationId: listAchievements
+      tags: [gamification]
+      summary: List all achievements (earned and not yet earned)
+      responses:
+        "200":
+          description: Achievements list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Achievement"
+
+  /auth/user:
+    get:
+      operationId: getCurrentAuthUser
+      summary: Get the current authenticated user
+      tags: [Auth]
+      responses:
+        "200":
+          description: Current user or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetCurrentAuthUserResponse"
+
+  /mobile-auth/token-exchange:
+    post:
+      operationId: exchangeMobileAuthorizationCode
+      summary: Exchange an authorization code for a session token (mobile)
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExchangeMobileAuthorizationCodeBody"
+      responses:
+        "200":
+          description: Session token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExchangeMobileAuthorizationCodeResponse"
+
+  /mobile-auth/logout:
+    post:
+      operationId: logoutMobileSession
+      summary: Invalidate a mobile session token
+      tags: [Auth]
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutMobileSessionResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Habit:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum: [Fitness, Study, Health, Mindset, Finance, Custom]
+        icon:
+          type: string
+        color:
+          type: string
+        frequency:
+          type: string
+          enum: [daily, weekly, specific_days, custom]
+        targetCount:
+          type: integer
+        reminderTime:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        startDate:
+          type: string
+        specificDays:
+          type: array
+          items:
+            type: integer
+          nullable: true
+        customInterval:
+          type: integer
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - category
+        - icon
+        - color
+        - frequency
+        - targetCount
+        - startDate
+        - isActive
+        - createdAt
+        - updatedAt
+
+    CreateHabitBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum: [Fitness, Study, Health, Mindset, Finance, Custom]
+        icon:
+          type: string
+        color:
+          type: string
+        frequency:
+          type: string
+          enum: [daily, weekly, specific_days, custom]
+        targetCount:
+          type: integer
+          default: 1
+        reminderTime:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        startDate:
+          type: string
+        specificDays:
+          type: array
+          items:
+            type: integer
+          nullable: true
+        customInterval:
+          type: integer
+          nullable: true
+      required:
+        - name
+        - category
+        - icon
+        - color
+        - frequency
+        - startDate
+
+    UpdateHabitBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum: [Fitness, Study, Health, Mindset, Finance, Custom]
+        icon:
+          type: string
+        color:
+          type: string
+        frequency:
+          type: string
+          enum: [daily, weekly, specific_days, custom]
+        targetCount:
+          type: integer
+        reminderTime:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        specificDays:
+          type: array
+          items:
+            type: integer
+          nullable: true
+        customInterval:
+          type: integer
+          nullable: true
+        isActive:
+          type: boolean
+
+    HabitCompletion:
+      type: object
+      properties:
+        id:
+          type: integer
+        habitId:
+          type: integer
+        completedAt:
+          type: string
+        date:
+          type: string
+        count:
+          type: integer
+        notes:
+          type: string
+          nullable: true
+      required:
+        - id
+        - habitId
+        - completedAt
+        - date
+        - count
+
+    CompleteHabitBody:
+      type: object
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+          default: 1
+        notes:
+          type: string
+          nullable: true
+      required:
+        - date
+
+    StreakInfo:
+      type: object
+      properties:
+        habitId:
+          type: integer
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        totalCompletions:
+          type: integer
+        completionRate:
+          type: number
+        lastCompletedAt:
+          type: string
+          nullable: true
+      required:
+        - habitId
+        - currentStreak
+        - longestStreak
+        - totalCompletions
+        - completionRate
+
+    DashboardStats:
+      type: object
+      properties:
+        totalHabits:
+          type: integer
+        completedToday:
+          type: integer
+        dailyProgress:
+          type: number
+        weeklySuccessRate:
+          type: number
+        monthlySuccessRate:
+          type: number
+        currentStreak:
+          type: integer
+        productivityScore:
+          type: number
+        motivationalQuote:
+          type: string
+        topStreakHabit:
+          $ref: "#/components/schemas/Habit"
+          nullable: true
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/HabitCompletion"
+      required:
+        - totalHabits
+        - completedToday
+        - dailyProgress
+        - weeklySuccessRate
+        - monthlySuccessRate
+        - currentStreak
+        - productivityScore
+        - motivationalQuote
+        - recentActivity
+
+    HeatmapDay:
+      type: object
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+        total:
+          type: integer
+        rate:
+          type: number
+      required:
+        - date
+        - count
+        - total
+        - rate
+
+    WeeklyStatDay:
+      type: object
+      properties:
+        day:
+          type: string
+        completed:
+          type: integer
+        total:
+          type: integer
+        rate:
+          type: number
+      required:
+        - day
+        - completed
+        - total
+        - rate
+
+    MonthlyStatDay:
+      type: object
+      properties:
+        date:
+          type: string
+        completed:
+          type: integer
+        total:
+          type: integer
+        rate:
+          type: number
+      required:
+        - date
+        - completed
+        - total
+        - rate
+
+    CategoryStat:
+      type: object
+      properties:
+        category:
+          type: string
+        habitCount:
+          type: integer
+        completionRate:
+          type: number
+        totalCompletions:
+          type: integer
+      required:
+        - category
+        - habitCount
+        - completionRate
+        - totalCompletions
+
+    JournalEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        mood:
+          type: integer
+          nullable: true
+        reflection:
+          type: string
+          nullable: true
+        gratitude:
+          type: string
+          nullable: true
+        wins:
+          type: string
+          nullable: true
+        blockers:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - date
+        - createdAt
+        - updatedAt
+
+    CreateJournalEntryBody:
+      type: object
+      properties:
+        date:
+          type: string
+        mood:
+          type: integer
+          nullable: true
+        reflection:
+          type: string
+          nullable: true
+        gratitude:
+          type: string
+          nullable: true
+        wins:
+          type: string
+          nullable: true
+        blockers:
+          type: string
+          nullable: true
+      required:
+        - date
+
+    UpdateJournalEntryBody:
+      type: object
+      properties:
+        mood:
+          type: integer
+          nullable: true
+        reflection:
+          type: string
+          nullable: true
+        gratitude:
+          type: string
+          nullable: true
+        wins:
+          type: string
+          nullable: true
+        blockers:
+          type: string
+          nullable: true
+
+    GamificationProfile:
+      type: object
+      properties:
+        xp:
+          type: integer
+        level:
+          type: integer
+        rank:
+          type: string
+          enum: [Beginner, Focused, Warrior, Elite, Legend]
+        xpToNextLevel:
+          type: integer
+        totalAchievements:
+          type: integer
+        unlockedAchievements:
+          type: integer
+      required:
+        - xp
+        - level
+        - rank
+        - xpToNextLevel
+        - totalAchievements
+        - unlockedAchievements
+
+    Achievement:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        xpReward:
+          type: integer
+        unlocked:
+          type: boolean
+        unlockedAt:
+          type: string
+          nullable: true
+        category:
+          type: string
+      required:
+        - id
+        - name
+        - description
+        - icon
+        - xpReward
+        - unlocked
+        - category
+
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          nullable: true
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        profileImageUrl:
+          type: string
+          nullable: true
+      required:
+        - id
+
+    GetCurrentAuthUserResponse:
+      type: object
+      properties:
+        user:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/AuthUser"
+      required:
+        - user
+
+    ExchangeMobileAuthorizationCodeBody:
+      type: object
+      properties:
+        code:
+          type: string
+        code_verifier:
+          type: string
+        redirect_uri:
+          type: string
+        state:
+          type: string
+        nonce:
+          type: string
+          nullable: true
+      required:
+        - code
+        - code_verifier
+        - redirect_uri
+        - state
+
+    ExchangeMobileAuthorizationCodeResponse:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+        - token
+
+    LogoutMobileSessionResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success

@@ -1,0 +1,178 @@
+Build an **Ultimate Habit Tracker Web App** using modern full-stack technologies on Replit.
+
+## Goal:
+
+Create a premium, highly polished, responsive, visually stunning, and psychologically effective habit tracker that helps users build discipline, consistency, and long-term growth.
+
+## Tech Stack:
+
+Use the best stack available on Replit:
+
+* Frontend: React + Tailwind CSS
+* Backend: Node.js + Express
+* Database: SQLite or PostgreSQL
+* Authentication: Email login + Google login
+* Charts: Recharts or Chart.js
+* Notifications: Browser reminders
+* Deploy-ready
+
+## Design Style:
+
+Modern, elegant, minimal, premium, smooth animations.
+
+Think:
+
+* Apple-level cleanliness
+* Notion-level productivity vibe
+* Luxury dark/light themes
+* Soft gradients
+* Smooth transitions
+* Beautiful cards
+* Mobile-first responsive design
+
+## Core Features:
+
+### 1. Dashboard
+
+* Daily progress percentage
+* Habits completed today
+* Weekly streak summary
+* Monthly success rate
+* Motivational quote section
+* Productivity score
+
+### 2. Habit Management
+
+Allow users to create habits with:
+
+* Habit name
+* Category (Fitness, Study, Health, Mindset, Finance, Custom)
+* Icon picker
+* Color theme
+* Frequency:
+
+  * Daily
+  * Weekly
+  * Specific days
+  * Custom interval
+* Target count (example: Drink water 8 times)
+* Start date
+* Reminder time
+* Notes
+
+### 3. Habit Completion System
+
+* One-click check-in
+* Progress bars
+* Multi-step habits
+* Counter habits
+* Timer habits
+* Undo option
+* Missed habit logging
+
+### 4. Analytics & Growth Insights
+
+* Daily streaks
+* Longest streak
+* Completion heatmap like GitHub
+* Weekly/monthly charts
+* Best performing category
+* Most skipped habits
+* Trend predictions
+* Consistency score
+
+### 5. Gamification
+
+* XP points
+* Levels
+* Achievement badges
+* Milestone rewards
+* Discipline rank titles:
+
+  * Beginner
+  * Focused
+  * Warrior
+  * Elite
+  * Legend
+
+### 6. Smart AI Features
+
+* Suggest habits based on goals
+* Detect failing habits
+* Recommend better schedules
+* Personalized motivation messages
+* Habit stacking suggestions
+
+### 7. Journal System
+
+* Daily reflection notes
+* Mood tracker
+* Gratitude entries
+* Wins of the day
+* What blocked progress today?
+
+### 8. Calendar View
+
+* Monthly habit history
+* Missed/completed day indicators
+* Click any date to inspect activity
+
+### 9. Notifications
+
+* Reminder popups
+* Smart nudges if inactive
+* Evening review reminder
+
+### 10. Security & Accounts
+
+* User accounts
+* Secure login
+* Data persistence
+* Export data to CSV/PDF
+* Backup & restore
+
+## Advanced UI Requirements:
+
+* Beautiful loading animations
+* Smooth hover effects
+* Animated streak flames
+* Confetti on milestone achievements
+* Fully responsive for desktop/mobile
+* Dark mode + light mode toggle
+
+## Pages Required:
+
+* Landing page
+* Login/Register
+* Main dashboard
+* Analytics page
+* Habit creation page
+* Settings page
+* Journal page
+
+## Landing Page Copy Style:
+
+Strong, premium, motivational:
+“Discipline Built Daily.”
+“Track what matters. Become who you respect.”
+
+## Extra Features:
+
+* Pomodoro timer
+* Focus mode
+* Water intake tracker
+* Sleep tracker
+* Weight tracker
+* Reading tracker
+
+## Code Quality:
+
+* Clean scalable folder structure
+* Professional comments
+* Fast loading
+* Bug free
+* Production ready
+
+## Final Requirement:
+
+Make this look like a startup worth millions, not a beginner coding project.

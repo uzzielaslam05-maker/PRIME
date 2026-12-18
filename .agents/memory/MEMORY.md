@@ -1,0 +1,2 @@
+- [Auth implementation](auth-implementation.md) — Replit OIDC auth fully wired; all routes require req.isAuthenticated(); userId nullable in DB but always set in app layer.
+- [DB push interactive](db-push-notes.md) — drizzle-kit push prompts on unique constraint changes; use --force flag or pre-truncate affected tables via executeSql before pushing.
